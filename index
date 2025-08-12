@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>4-Layer Parallax Landscape</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        
+        html {
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+            background: linear-gradient(to bottom, #87CEEB, #E0F7FA);
+            height: 100vh;
+            width: 7500px;
+            min-width: 7500px;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-x: none;
+            touch-action: pan-x;
+        }
+        
+        /* Enhanced scrollbar for all browsers */
+        body::-webkit-scrollbar {
+            height: 20px;
+        }
+        
+        body::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+            margin: 0 10px;
+        }
+        
+        body::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            border: 3px solid rgba(255, 255, 255, 0.4);
+            min-width: 50px;
+        }
+        
+        body::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.7);
+        }
+        
+        /* Firefox scrollbar */
+        html {
+            scrollbar-width: thick;
+            scrollbar-color: rgba(0, 0, 0, 0.5) rgba(255, 255, 255, 0.4);
+        }
+        
+        .parallax-container {
+            position: relative;
+            width: 7500px;
+            height: 100vh;
+            overflow: hidden;
+            will-change: transform;
+        }
+        
+        .parallax-layer {
+            position: absolute;
+            width: 15000px;
+            height: 100%;
+            bottom: 0;
+            left: -3750px;
+            will-change: transform;
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+        }
+        
+        .mountains {
+            z-index: 1;
+            height: 400px;
+            bottom: 0;
+        }
+        
+        .hills {
+            z-index: 2;
+            height: 300px;
+            bottom: 0;
+        }
+        
+        .skyscrapers {
+            z-index: 3;
+            height: 350px;
+            bottom: 0;
+        }
+        
+        .foreground {
+            z-index: 4;
+            height: 200px;
+            bottom: 0;
+        }
+        
+        .fixed-menu {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 10px;
+            z-index: 800;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: calc(100vh - 120px);
+            overflow-y: auto;
+        }
+        
+        @media (max-width: 768px) {
+            .fixed-menu {
+                padding: 8px;
+                gap: 6px;
+                font-size: 12px;
+                max-width: 200px;
+            }
+        }
+        
+        .anchor-point {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+            touch-action: manipulation;
+        }
+        
+        .anchor-point:hover,
+        .anchor-point:active {
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+        
+        .anchor-point-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #4B5563;
+            flex-shrink: 0;
+        }
+        
+        .anchor-point-text {
+            font-size: 12px;
+            color: #4B5563;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 768px) {
+            .anchor-point-text {
+                font-size: 11px;
+            }
+        }
+        
+        .hover-container {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease;
+            transform: translate(-50%, -50%);
+            z-index: 50;
+            touch-action: manipulation;
+        }
+        
+        @media (max-width: 768px) {
+            .hover-container {
+                width: 150px;
+                height: 150px;
+            }
+        }
+        
+        .hover-container:hover,
+        .hover-container:active {
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+        
+        .sun {
+            transition: transform 0.3s ease;
+            filter: drop-shadow(0 0 10px rgba(255, 204, 0, 0.7));
+            position: relative;
+            z-index: 50;
+        }
+        
+        .hover-container:hover .sun,
+        .hover-container:active .sun {
+            transform: rotate(15deg);
+        }
+        
+        .cloud-bubble {
+            position: absolute;
+            top: 120px;
+            right: 30px;
+            width: 180px;
+            opacity: 0;
+            transition: all 0.4s ease;
+            transform: translateY(-15px) scale(0.85);
+            pointer-events: none;
+            z-index: 780;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15));
+        }
+        
+        @media (max-width: 768px) {
+            .cloud-bubble {
+                width: 150px;
+                top: 100px;
+                right: 20px;
+                opacity: 1;
+                transform: translateY(0) scale(0.8);
+            }
+        }
+        
+        .hover-container:hover .cloud-bubble,
+        .hover-container:active .cloud-bubble {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        
+        .cloud-path {
+            fill: white;
+            stroke: #e2e8f0;
+            stroke-width: 2;
+        }
+        
+        .cloud-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85%;
+            text-align: center;
+            font-size: 12px;
+            color: #4b5563;
+            font-weight: 500;
+            line-height: 1.3;
+        }
+        
+        @media (max-width: 768px) {
+            .cloud-text {
+                font-size: 10px;
+            }
+        }
+        
+        .instructions {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #4b5563;
+            z-index: 800;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 90vw;
+        }
+        
+        @media (max-width: 768px) {
+            .instructions {
+                bottom: 70px;
+                font-size: 11px;
+                padding: 6px 12px;
+            }
+        }
+        
+        .anchor-1 { left: 1071px; top: 100px; }
+        .anchor-2 { left: 2143px; top: 100px; }
+        .anchor-3 { left: 3214px; top: 100px; }
+        .anchor-4 { left: 4286px; top: 100px; }
+        .anchor-5 { left: 5357px; top: 100px; }
+        .anchor-6 { left: 6429px; top: 100px; }
+        .anchor-7 { left: 7500px; top: 100px; }
+        
+        .redirect-message { 
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 10px;
+            font-size: 16px;
+            z-index: 1000;
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .redirect-message {
+                padding: 15px 25px;
+                font-size: 14px;
+            }
+        }
+        
+        #anchor2 {
+            cursor: pointer;
+            z-index: 50;
+        }
+        
+        #return-button {
+            position: fixed;
+            bottom: 0;
+            right: 50px;
+            width: 80px;
+            height: 50px;
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            color: white;
+            border: none;
+            border-radius: 10px 10px 0 0;
+            font-weight: bold;
+            font-size: 11px;
+            cursor: pointer;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            z-index: 900;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        @media (max-width: 768px) {
+            #return-button {
+                right: 20px;
+                width: 70px;
+                height: 45px;
+                font-size: 10px;
+            }
+        }
+        
+        #return-button:hover,
+        #return-button:active {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 -6px 16px rgba(0,0,0,0.3);
+        }
+        
+        /* Performance optimizations */
+        svg {
+            shape-rendering: optimizeSpeed;
+        }
+        
+        .parallax-layer svg {
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+        }
+        
+        /* Prevent zoom on double tap */
+        * {
+            touch-action: manipulation;
+        }
+        
+        /* iOS specific fixes */
+        @supports (-webkit-touch-callout: none) {
+            body {
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="parallax-container" id="parallax-container">
+        <!-- Layer 1: Mountains (Background - Jagged Line) -->
+        <div class="parallax-layer mountains" id="mountains-layer">
+            <svg width="100%" height="400" viewBox="0 0 15000 400" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Jagged mountain line -->
+                <path d="M0,400 L0,300 L375,250 L750,180 L1125,220 L1500,150 L1875,200 L2250,120 L2625,180 L3000,100 L3375,160 L3750,80 L4125,140 L4500,60 L4875,120 L5250,40 L5625,100 L6000,20 L6375,80 L6750,0 L7125,60 L7500,20 L7875,80 L8250,40 L8625,100 L9000,60 L9375,120 L9750,80 L10125,140 L10500,100 L10875,160 L11250,120 L11625,180 L12000,140 L12375,200 L12750,160 L13125,220 L13500,180 L13875,240 L14250,200 L14625,260 L15000,220 L15000,400 Z" fill="#6B7280" />
+                
+                <!-- Snow caps on highest peaks -->
+                <path d="M6750,0 L6630,30 L6870,30 Z M7500,20 L7380,50 L7620,50 Z M5250,40 L5130,70 L5370,70 Z M4500,60 L4380,90 L4620,90 Z" fill="white" />
+                
+                <!-- Second mountain layer -->
+                <path d="M0,400 L0,350 L562,320 L1125,280 L1687,310 L2250,270 L2812,300 L3375,260 L3937,290 L4500,250 L5062,280 L5625,240 L6187,270 L6750,230 L7312,260 L7875,220 L8437,250 L9000,210 L9562,240 L10125,200 L10687,230 L11250,190 L11812,220 L12375,180 L12937,210 L13500,170 L14062,200 L14625,160 L15000,190 L15000,400 Z" fill="#4B5563" />
+            </svg>
+        </div>
+        
+        <!-- Layer 2: Hills (Wavy Line) -->
+        <div class="parallax-layer hills" id="hills-layer">
+            <svg width="100%" height="300" viewBox="0 0 15000 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Smooth wavy hills -->
+                <path d="M0,300 L0,200 Q750,150 1500,200 Q2250,250 3000,200 Q3750,150 4500,200 Q5250,250 6000,200 Q6750,150 7500,200 Q8250,250 9000,200 Q9750,150 10500,200 Q11250,250 12000,200 Q12750,150 13500,200 Q14250,250 15000,200 L15000,300 Z" fill="#4ADE80" />
+                
+                <!-- Second hill layer -->
+                <path d="M0,300 L0,250 Q375,220 750,250 Q1125,280 1500,250 Q1875,220 2250,250 Q2625,280 3000,250 Q3375,220 3750,250 Q4125,280 4500,250 Q4875,220 5250,250 Q5625,280 6000,250 Q6375,220 6750,250 Q7125,280 7500,250 Q7875,220 8250,250 Q8625,280 9000,250 Q9375,220 9750,250 Q10125,280 10500,250 Q10875,220 11250,250 Q11625,280 12000,250 Q12375,220 12750,250 Q12750,280 13125,250 Q13500,220 13875,250 Q14250,280 15000,250 L15000,300 Z" fill="#22C55E" />
+            </svg>
+        </div>
+        
+        <!-- Layer 3: Skyscrapers -->
+        <div class="parallax-layer skyscrapers" id="skyscrapers-layer">
+            <svg width="100%" height="350" viewBox="0 0 15000 350" xmlns="http://www.w3.org/2000/svg">
+                <!-- Skyscrapers distributed across 15000px width -->
+                <rect x="375" y="50" width="150" height="300" fill="#2563EB" />
+                <rect x="750" y="20" width="115" height="330" fill="#7C3AED" />
+                <rect x="1125" y="80" width="185" height="270" fill="#DC2626" />
+                <rect x="1575" y="40" width="125" height="310" fill="#059669" />
+                <rect x="2062" y="10" width="172" height="340" fill="#F59E0B" />
+                <rect x="2625" y="70" width="162" height="280" fill="#8B5CF6" />
+                <rect x="3000" y="30" width="138" height="320" fill="#EF4444" />
+                <rect x="3375" y="90" width="172" height="260" fill="#10B981" />
+                <rect x="3750" y="15" width="125" height="335" fill="#3B82F6" />
+                <rect x="4125" y="60" width="150" height="290" fill="#F97316" />
+                <rect x="4500" y="25" width="125" height="325" fill="#6366F1" />
+                <rect x="4875" y="85" width="172" height="265" fill="#EC4899" />
+                <rect x="5250" y="45" width="138" height="305" fill="#14B8A6" />
+                <rect x="5625" y="20" width="162" height="330" fill="#F59E0B" />
+                <rect x="6000" y="75" width="150" height="275" fill="#8B5CF6" />
+                <rect x="6375" y="35" width="125" height="315" fill="#EF4444" />
+                <rect x="6750" y="55" width="172" height="295" fill="#10B981" />
+                <rect x="7125" y="10" width="125" height="340" fill="#3B82F6" />
+                <rect x="7500" y="80" width="162" height="270" fill="#F97316" />
+                <rect x="7875" y="40" width="138" height="310" fill="#6366F1" />
+                <rect x="8250" y="65" width="150" height="285" fill="#EC4899" />
+                <rect x="8625" y="25" width="172" height="325" fill="#14B8A6" />
+                <rect x="9000" y="50" width="125" height="300" fill="#F59E0B" />
+                <rect x="9375" y="15" width="162" height="335" fill="#8B5CF6" />
+                <rect x="9750" y="70" width="138" height="280" fill="#EF4444" />
+                <rect x="10125" y="30" width="172" height="320" fill="#10B981" />
+                <rect x="10500" y="85" width="125" height="265" fill="#3B82F6" />
+                <rect x="10875" y="45" width="150" height="305" fill="#F97316" />
+                <rect x="11250" y="20" width="138" height="330" fill="#6366F1" />
+                <rect x="11625" y="60" width="172" height="290" fill="#EC4899" />
+                <rect x="12000" y="35" width="125" height="315" fill="#14B8A6" />
+                <rect x="12375" y="75" width="162" height="275" fill="#F59E0B" />
+                <rect x="12750" y="25" width="150" height="325" fill="#8B5CF6" />
+                <rect x="13125" y="55" width="138" height="295" fill="#EF4444" />
+                <rect x="13500" y="40" width="172" height="310" fill="#10B981" />
+                <rect x="13875" y="65" width="125" height="285" fill="#3B82F6" />
+                <rect x="14250" y="30" width="162" height="320" fill="#F97316" />
+                <rect x="14625" y="50" width="150" height="300" fill="#6366F1" />
+            </svg>
+        </div>
+        
+        <!-- Layer 4: Foreground (Houses and Trees) -->
+        <div class="parallax-layer foreground" id="foreground-layer">
+            <svg width="100%" height="200" viewBox="0 0 15000 200" xmlns="http://www.w3.org/2000/svg">
+                <!-- Houses and trees distributed across 15000px width -->
+                <g transform="translate(562, 100)">
+                    <polygon points="0,30 69,0 149,30" fill="#6D6875" />
+                    <rect x="0" y="30" width="149" height="82" fill="#E63946" />
+                    <rect x="56" y="65" width="34" height="45" fill="#5C4742" />
+                    <rect x="23" y="45" width="34" height="22" fill="#F8F9FA" />
+                    <rect x="92" y="45" width="34" height="22" fill="#F8F9FA" />
+                </g>
+                
+                <g transform="translate(843, 50)">
+                    <rect x="34" y="120" width="23" height="37" fill="#7D5A50" />
+                    <polygon points="46,0 0,120 92,120" fill="#2D6A4F" />
+                    <polygon points="46,30 11,100 80,100" fill="#40916C" />
+                </g>
+                
+                <g transform="translate(1125, 110)">
+                    <polygon points="0,25 69,0 126,25" fill="#6D6875" />
+                    <rect x="0" y="25" width="126" height="75" fill="#457B9D" />
+                    <rect x="56" y="55" width="23" height="45" fill="#5C4742" />
+                    <rect x="23" y="40" width="23" height="15" fill="#F8F9FA" />
+                    <rect x="80" y="40" width="23" height="15" fill="#F8F9FA" />
+                </g>
+                
+                <g transform="translate(1406, 40)">
+                    <rect x="34" y="130" width="34" height="37" fill="#7D5A50" />
+                    <polygon points="57,0 0,130 103,130" fill="#52B788" />
+                    <polygon points="57,35 11,110 92,110" fill="#74C69D" />
+                </g>
+                
+                <g transform="translate(1687, 105)">
+                    <polygon points="0,28 80,0 161,28" fill="#6D6875" />
+                    <rect x="0" y="28" width="161" height="82" fill="#F4A261" />
+                    <rect x="69" y="60" width="34" height="45" fill="#5C4742" />
+                    <rect x="23" y="43" width="34" height="22" fill="#F8F9FA" />
+                    <rect x="103" y="43" width="34" height="22" fill="#F8F9FA" />
+                </g>
+                
+                <g transform="translate(2250, 45)">
+                    <rect x="46" y="125" width="34" height="37" fill="#7D5A50" />
+                    <polygon points="57,0 0,125 115,125" fill="#2D6A4F" />
+                </g>
+                
+                <g transform="translate(2625, 115)">
+                    <polygon points="0,26 69,0 138,26" fill="#6D6875" />
+                    <rect x="0" y="26" width="138" height="67" fill="#E76F51" />
+                    <rect x="56" y="52" width="34" height="37" fill="#5C4742" />
+                </g>
+                
+                <g transform="translate(3000, 55)">
+                    <rect x="34" y="115" width="23" height="37" fill="#7D5A50" />
+                    <polygon points="46,0 0,115 92,115" fill="#40916C" />
+                </g>
+                
+                <g transform="translate(3375, 120)">
+                    <polygon points="0,24 69,0 138,24" fill="#6D6875" />
+                    <rect x="0" y="24" width="138" height="67" fill="#A8DADC" />
+                </g>
+                
+                <g transform="translate(3750, 50)">
+                    <rect x="34" y="120" width="34" height="37" fill="#7D5A50" />
+                    <polygon points="57,0 0,120 103,120" fill="#52B788" />
+                </g>
+                
+                <g transform="translate(4125, 108)">
+                    <polygon points="0,27 69,0 149,27" fill="#6D6875" />
+                    <rect x="0" y="27" width="149" height="75" fill="#E63946" />
+                </g>
+                
+                <g transform="translate(4500, 48)">
+                    <rect x="34" y="122" width="34" height="37" fill="#7D5A50" />
+                    <polygon points="46,0 0,122 103,122" fill="#74C69D" />
+                </g>
+                
+                <g transform="translate(4875, 112)">
+                    <polygon points="0,25 69,0 138,25" fill="#6D6875" />
+                    <rect x="0" y="25" width="138" height="75" fill="#457B9D" />
+                </g>
+                
+                <g transform="translate(5250, 52)">
+                    <rect x="34" y="118" width="23" height="37" fill="#7D5A50" />
+                    <polygon points="46,0 0,118 92,118" fill="#2D6A4F" />
+                </g>
+                
+                <g transform="translate(5625, 106)">
+                    <polygon points="0,26 69,0 149,26" fill="#6D6875" />
+                    <rect x="0" y="26" width="149" height="82" fill="#F4A261" />
+                </g>
+                
+                <g transform="translate(6000, 46)">
+                    <rect x="46" y="124" width="34" height="37" fill="#7D5A50" />
+                    <polygon points="57,0 0,124 115,124" fill="#40916C" />
+                </g>
+                
+                <g transform="translate(6375, 114)">
+                    <polygon points="0,24 69,0 126,24" fill="#6D6875" />
+                    <rect x="0" y="24" width="126" height="75" fill="#E76F51" />
+                </g>
+                
+                <g transform="translate(6750, 54)">
+                    <rect x="34" y="116" width="23" height="37" fill="#7D5A50" />
+                    <polygon points="46,0 0,116 92,116" fill="#52B788" />
+                </g>
+                
+                <g transform="translate(7125, 110)">
+                    <polygon points="0,25 69,0 138,25" fill="#6D6875" />
+                    <rect x="0" y="25" width="138" height="75" fill="#A8DADC" />
+                </g>
+                
+                <g transform="translate(7500, 49)">
+                    <rect x="34" y="121" width="34" height="37" fill="#7D5A50" />
+                    <polygon points="57,0 0,121 103,121" fill="#74C69D" />
+                </g>
+                
+                <g transform="translate(7875, 107)">
+                    <polygon points="0,27 80,0 149,27" fill="#6D6875" />
+                    <rect x="0" y="27" width="149" height="82" fill="#E63946" />
+                </g>
+                
+                <g transform="translate(8250, 51)">
+                    <rect x="34" y="119" width="34" height="37" fill="#7D5A50" />
+                    <polygon points="46,0 0,119 103,119" fill="#2D6A4F" />
+                </g>
+                
+                <g transform="translate(8625, 113)">
+                    <polygon points="0,24 69,0 138,24" fill="#6D6875" />
+                    <rect x="0" y="24" width="138" height="75" fill="#457B9D" />
+                </g>
+                
+                <g transform="translate(9000, 47)">
+                    <rect x="34" y="123" width="23" height="37" fill="#7D5A50" />
+                    <polygon points="46,0 0,123 92,123" fill="#40916C" />
+                </g>
+                
+                <g transform="translate(9375, 109)">
+                    <polygon points="0,26 69,0 149,26" fill="#6D6875" />
+                    <rect x="0" y="26" width="149" height="75" fill="#F4A261" />
+                </g>
+                
+                <g transform="translate(9750, 53)">
+                    <rect x="46" y="117" width="34" height="37" fill="#7D5A50" />
+                    <polygon points="57,0 0,117 115,117" fill="#52B788" />
+                </g>
+                
+                <g transform="translate(10125, 111)">
+                    <polygon points="0,25 69,0 138,25" fill="#6D6875" />
+                    <rect x="0" y="25" width="138" height="75" fill="#E76F51" />
+                </g>
+                
+                <g transform="translate(10500, 48)">
+                    <rect x="34" y="122" width="23" height="37" fill="#7D5A50" />
+                    <polygon points="46,0 0,122 92,122" fill="#74C69D" />
+                </g>
+                
+                <g transform="translate(10875, 105)">
+                    <polygon points="0,27 69,0 149,27" fill="#6D6875" />
+                    <rect x="0" y="27" width="149" height="82" fill="#A8DADC" />
+                </g>
+                
+                <g transform="translate(11250, 50)">
+                    <rect x="34" y="120" width="34" height="37" fill="#7D5A50" />
+                    <polygon points="57,0 0,120 103,120" fill="#2D6A4F" />
+                </g>
+                
+                <g transform="translate(11625, 108)">
+                    <polygon points="0,26 69,0 138,26" fill="#6D6875" />
+                    <rect x="0" y="26" width="138" height="82" fill="#E63946" />
+                </g>
+                
+                <g transform="translate(12000, 52)">
+                    <rect x="34" y="118" width="34" height="37" fill="#7D5A50" />
+                    <polygon points="46,0 0,118 103,118" fill="#40916C" />
+                </g>
+                
+                <g transform="translate(12375, 112)">
+                    <polygon points="0,24 69,0 126,24" fill="#6D6875" />
+                    <rect x="0" y="24" width="126" height="75" fill="#457B9D" />
+                </g>
+                
+                <g transform="translate(12750, 49)">
+                    <rect x="34" y="121" width="23" height="37" fill="#7D5A50" />
+                    <polygon points="46,0 0,121 92,121" fill="#52B788" />
+                </g>
+                
+                <g transform="translate(13125, 106)">
+                    <polygon points="0,25 80,0 161,25" fill="#6D6875" />
+                    <rect x="0" y="25" width="161" height="82" fill="#F4A261" />
+                </g>
+                
+                <g transform="translate(13500, 54)">
+                    <rect x="46" y="116" width="34" height="37" fill="#7D5A50" />
+                    <polygon points="57,0 0,116 115,116" fill="#74C69D" />
+                </g>
+                
+                <g transform="translate(13875, 110)">
+                    <polygon points="0,26 69,0 138,26" fill="#6D6875" />
+                    <rect x="0" y="26" width="138" height="75" fill="#E76F51" />
+                </g>
+                
+                <g transform="translate(14250, 51)">
+                    <rect x="34" y="119" width="23" height="37" fill="#7D5A50" />
+                    <polygon points="46,0 0,119 92,119" fill="#2D6A4F" />
+                </g>
+                
+                <g transform="translate(14625, 107)">
+                    <polygon points="0,27 57,0 115,27" fill="#6D6875" />
+                    <rect x="0" y="27" width="115" height="75" fill="#A8DADC" />
+                </g>
+            </svg>
+        </div>
+        
+        <!-- Anchor points with content -->
+        <div class="hover-container anchor-1" id="anchor1">
+            <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold text-sm">1</div>
+            
+            <div class="cloud-bubble">
+                <svg width="100%" height="100%" viewBox="0 0 180 110">
+                    <path class="cloud-path" d="M160,55 C160,30 145,15 125,15 C110,15 95,22 87,38 C80,22 55,22 47,38 C30,38 22,46 22,62 C22,78 35,92 50,92 H125 C145,92 160,78 160,55 Z M50,92 L42,100 L55,88" />
+                </svg>
+                <div class="cloud-text">
+                    <p><strong>Punto 1</strong><br/>Benvenuto nel primo punto di ancoraggio!</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hover-container anchor-2" id="anchor2">
+            <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="20" fill="#FDB813" />
+                <g stroke="#FDB813" stroke-width="4" stroke-linecap="round">
+                    <line x1="50" y1="18" x2="50" y2="8" />
+                    <line x1="50" y1="92" x2="50" y2="82" />
+                    <line x1="18" y1="50" x2="8" y2="50" />
+                    <line x1="92" y1="50" x2="82" y2="50" />
+                    <line x1="29" y1="29" x2="22" y2="22" />
+                    <line x1="71" y1="71" x2="78" y2="78" />
+                    <line x1="29" y1="71" x2="22" y2="78" />
+                    <line x1="71" y1="29" x2="78" y2="22" />
+                </g>
+                <g fill="#FF8C00">
+                    <circle cx="44" cy="46" r="2" />
+                    <circle cx="56" cy="46" r="2" />
+                    <path d="M44,58 Q50,63 56,58" fill="none" stroke="#FF8C00" stroke-width="2" stroke-linecap="round" />
+                </g>
+            </svg>
+            
+            <div class="cloud-bubble">
+                <svg width="100%" height="100%" viewBox="0 0 180 110">
+                    <path class="cloud-path" d="M160,55 C160,30 145,15 125,15 C110,15 95,22 87,38 C80,22 55,22 47,38 C30,38 22,46 22,62 C22,78 35,92 50,92 H125 C145,92 160,78 160,55 Z M50,92 L42,100 L55,88" />
+                </svg>
+                <div class="cloud-text">
+                    <p><strong>Il Sole ☀️</strong><br/>Ciao! Sono il sole!</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hover-container anchor-3" id="anchor3">
+            <div class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center text-white font-bold text-sm">3</div>
+            
+            <div class="cloud-bubble">
+                <svg width="100%" height="100%" viewBox="0 0 180 110">
+                    <path class="cloud-path" d="M160,55 C160,30 145,15 125,15 C110,15 95,22 87,38 C80,22 55,22 47,38 C30,38 22,46 22,62 C22,78 35,92 50,92 H125 C145,92 160,78 160,55 Z M50,92 L42,100 L55,88" />
+                </svg>
+                <div class="cloud-text">
+                    <p><strong>Punto 3 🌿</strong><br/>Cuore del paesaggio!</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hover-container anchor-4" id="anchor4">
+            <div class="w-16 h-16 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold text-sm">4</div>
+            
+            <div class="cloud-bubble">
+                <svg width="100%" height="100%" viewBox="0 0 180 110">
+                    <path class="cloud-path" d="M160,55 C160,30 145,15 125,15 C110,15 95,22 87,38 C80,22 55,22 47,38 C30,38 22,46 22,62 C22,78 35,92 50,92 H125 C145,92 160,78 160,55 Z M50,92 L42,100 L55,88" />
+                </svg>
+                <div class="cloud-text">
+                    <p><strong>Punto 4 🏙️</strong><br/>Zona urbana!</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hover-container anchor-5" id="anchor5">
+            <div class="w-16 h-16 bg-pink-500 rounded-full flex items-center justify-center text-white font-bold text-sm">5</div>
+            
+            <div class="cloud-bubble">
+                <svg width="100%" height="100%" viewBox="0 0 180 110">
+                    <path class="cloud-path" d="M160,55 C160,30 145,15 125,15 C110,15 95,22 87,38 C80,22 55,22 47,38 C30,38 22,46 22,62 C22,78 35,92 50,92 H125 C145,92 160,78 160,55 Z M50,92 L42,100 L55,88" />
+                </svg>
+                <div class="cloud-text">
+                    <p><strong>Punto 5 🏘️</strong><br/>Zona residenziale!</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hover-container anchor-6" id="anchor6">
+            <div class="w-16 h-16 bg-yellow-500 rounded-full flex items-center justify-center text-white font-bold text-sm">6</div>
+            
+            <div class="cloud-bubble">
+                <svg width="100%" height="100%" viewBox="0 0 180 110">
+                    <path class="cloud-path" d="M160,55 C160,30 145,15 125,15 C110,15 95,22 87,38 C80,22 55,22 47,38 C30,38 22,46 22,62 C22,78 35,92 50,92 H125 C145,92 160,78 160,55 Z M50,92 L42,100 L55,88" />
+                </svg>
+                <div class="cloud-text">
+                    <p><strong>Punto 6 🌄</strong><br/>Quasi alla fine!</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hover-container anchor-7" id="anchor7">
+            <div class="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center text-white font-bold text-sm">7</div>
+            
+            <div class="cloud-bubble">
+                <svg width="100%" height="100%" viewBox="0 0 180 110">
+                    <path class="cloud-path" d="M160,55 C160,30 145,15 125,15 C110,15 95,22 87,38 C80,22 55,22 47,38 C30,38 22,46 22,62 C22,78 35,92 50,92 H125 C145,92 160,78 160,55 Z M50,92 L42,100 L55,88" />
+                </svg>
+                <div class="cloud-text">
+                    <p><strong>Punto 7 🎯</strong><br/>Fine del viaggio!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Fixed menu in the left corner -->
+    <div class="fixed-menu">
+        <div class="anchor-point" onclick="scrollToAnchor(1071)">
+            <div class="anchor-point-dot"></div>
+            <div class="anchor-point-text">Punto 1</div>
+        </div>
+        <div class="anchor-point" onclick="scrollToAnchor(2143)">
+            <div class="anchor-point-dot"></div>
+            <div class="anchor-point-text">Sole</div>
+        </div>
+        <div class="anchor-point" onclick="scrollToAnchor(3214)">
+            <div class="anchor-point-dot"></div>
+            <div class="anchor-point-text">Punto 3</div>
+        </div>
+        <div class="anchor-point" onclick="scrollToAnchor(4286)">
+            <div class="anchor-point-dot"></div>
+            <div class="anchor-point-text">Punto 4</div>
+        </div>
+        <div class="anchor-point" onclick="scrollToAnchor(5357)">
+            <div class="anchor-point-dot"></div>
+            <div class="anchor-point-text">Punto 5</div>
+        </div>
+        <div class="anchor-point" onclick="scrollToAnchor(6429)">
+            <div class="anchor-point-dot"></div>
+            <div class="anchor-point-text">Punto 6</div>
+        </div>
+        <div class="anchor-point" onclick="scrollToAnchor(7500)">
+            <div class="anchor-point-dot"></div>
+            <div class="anchor-point-text">Punto 7</div>
+        </div>
+    </div>
+    
+    <div class="instructions">
+        Scorri orizzontalmente per l'effetto parallasse ↔️
+    </div>
+    
+    <!-- Return to start button -->
+    <button id="return-button" onclick="returnToStart()">
+        🏠 INIZIO
+    </button>
+    
+    <div class="redirect-message" id="redirect-message">
+        Ritorno all'inizio...
+    </div>
+
+    <script>
+        // Global variables
+        let isRedirecting = false;
+        let scrollPosition = 0;
+        let lastScrollPosition = 0;
+        
+        // Configuration
+        const config = {
+            redirectThreshold: 7200,
+            warningThreshold: 6800,
+            checkInterval: 8, // Ultra-responsive tracking
+            parallaxSpeeds: {
+                mountains: 0.1,
+                hills: 0.3,
+                skyscrapers: 0.6,
+                foreground: 0.9
+            }
+        };
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get DOM elements
+            const elements = {
+                container: document.getElementById('parallax-container'),
+                mountains: document.getElementById('mountains-layer'),
+                hills: document.getElementById('hills-layer'),
+                skyscrapers: document.getElementById('skyscrapers-layer'),
+                foreground: document.getElementById('foreground-layer'),
+                instructions: document.querySelector('.instructions'),
+                redirectMessage: document.getElementById('redirect-message')
+            };
+            
+            // Initialize positions
+            Object.values(elements).forEach(el => {
+                if (el && el.style) {
+                    el.style.transform = 'translateX(0px)';
+                }
+            });
+            
+            // Optimized parallax update function
+            function updateParallax() {
+                const transforms = {
+                    mountains: `translateX(${-scrollPosition * config.parallaxSpeeds.mountains}px)`,
+                    hills: `translateX(${-scrollPosition * config.parallaxSpeeds.hills}px)`,
+                    skyscrapers: `translateX(${-scrollPosition * config.parallaxSpeeds.skyscrapers}px)`,
+                    foreground: `translateX(${-scrollPosition * config.parallaxSpeeds.foreground}px)`
+                };
+                
+                // Use requestAnimationFrame for smooth updates
+                requestAnimationFrame(() => {
+                    elements.mountains.style.transform = transforms.mountains;
+                    elements.hills.style.transform = transforms.hills;
+                    elements.skyscrapers.style.transform = transforms.skyscrapers;
+                    elements.foreground.style.transform = transforms.foreground;
+                });
+            }
+            
+            // Update instructions based on position
+            function updateInstructions() {
+                if (scrollPosition >= config.warningThreshold) {
+                    elements.instructions.textContent = 'Attenzione: infinite scroll a 7200px!';
+                    elements.instructions.style.backgroundColor = 'rgba(255, 193, 7, 0.9)';
+                } else {
+                    elements.instructions.textContent = 'Scorri orizzontalmente per l\'effetto parallasse ↔️';
+                    elements.instructions.style.backgroundColor = 'rgba(255, 255, 255, 0.9)';
+                }
+            }
+            
+            // Handle infinite scroll with instant redirect
+            function handleInfiniteScroll() {
+                if (scrollPosition >= config.redirectThreshold && !isRedirecting) {
+                    isRedirecting = true;
+                    
+                    // Instant redirect to beginning
+                    window.scrollTo(0, 0);
+                    scrollPosition = 0;
+                    lastScrollPosition = 0;
+                    
+                    // Force immediate parallax update
+                    elements.mountains.style.transform = 'translateX(0px)';
+                    elements.hills.style.transform = 'translateX(0px)';
+                    elements.skyscrapers.style.transform = 'translateX(0px)';
+                    elements.foreground.style.transform = 'translateX(0px)';
+                    
+                    // Reset flag immediately
+                    setTimeout(() => {
+                        isRedirecting = false;
+                    }, 50);
+                }
+            }
+            
+            // Main scroll handler
+            function handleScroll() {
+                scrollPosition = window.scrollX;
+                updateParallax();
+                updateInstructions();
+                handleInfiniteScroll();
+            }
+            
+            // Event listeners
+            window.addEventListener('scroll', handleScroll, { passive: true });
+            
+            // Enhanced scroll tracking with multiple methods
+            function trackScroll() {
+                const currentScroll = window.scrollX;
+                
+                if (currentScroll !== lastScrollPosition && !isRedirecting) {
+                    lastScrollPosition = currentScroll;
+                    scrollPosition = currentScroll;
+                    
+                    updateParallax();
+                    updateInstructions();
+                    
+                    if (currentScroll >= config.redirectThreshold) {
+                        handleInfiniteScroll();
+                    }
+                }
+                
+                requestAnimationFrame(trackScroll);
+            }
+            
+            // Ultra-fast polling for scrollbar dragging detection
+            const scrollbarTracker = setInterval(() => {
+                const currentScroll = window.scrollX;
+                
+                if (currentScroll >= config.redirectThreshold && !isRedirecting) {
+                    isRedirecting = true;
+                    
+                    // Instant redirect
+                    window.scrollTo(0, 0);
+                    scrollPosition = 0;
+                    lastScrollPosition = 0;
+                    
+                    // Force immediate visual reset
+                    elements.mountains.style.transform = 'translateX(0px)';
+                    elements.hills.style.transform = 'translateX(0px)';
+                    elements.skyscrapers.style.transform = 'translateX(0px)';
+                    elements.foreground.style.transform = 'translateX(0px)';
+                    
+                    setTimeout(() => { isRedirecting = false; }, 30);
+                }
+            }, 5); // Check every 5ms for ultra-responsive scrollbar tracking
+            
+            // Start tracking
+            trackScroll();
+            
+            // Enhanced mouse and touch event handlers
+            let isMouseDown = false;
+            let touchStartX = 0;
+            let touchEndX = 0;
+            
+            // Mouse events for scrollbar interaction
+            document.addEventListener('mousedown', function(e) {
+                isMouseDown = true;
+            }, { passive: true });
+            
+            document.addEventListener('mouseup', function(e) {
+                isMouseDown = false;
+                // Immediate check after mouse release
+                setTimeout(() => {
+                    if (window.scrollX >= config.redirectThreshold && !isRedirecting) {
+                        handleInfiniteScroll();
+                    }
+                }, 10);
+            }, { passive: true });
+            
+            // Mouse move during drag
+            document.addEventListener('mousemove', function(e) {
+                if (isMouseDown) {
+                    setTimeout(() => {
+                        if (window.scrollX >= config.redirectThreshold && !isRedirecting) {
+                            handleInfiniteScroll();
+                        }
+                    }, 5);
+                }
+            }, { passive: true });
+            
+            // Touch event handlers for mobile
+            document.addEventListener('touchstart', function(e) {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+            
+            document.addEventListener('touchend', function(e) {
+                touchEndX = e.changedTouches[0].screenX;
+                
+                // Immediate check after touch
+                setTimeout(() => {
+                    if (window.scrollX >= config.redirectThreshold && !isRedirecting) {
+                        handleInfiniteScroll();
+                    }
+                }, 10);
+            }, { passive: true });
+            
+            // Touch move during swipe
+            document.addEventListener('touchmove', function(e) {
+                setTimeout(() => {
+                    if (window.scrollX >= config.redirectThreshold && !isRedirecting) {
+                        handleInfiniteScroll();
+                    }
+                }, 5);
+            }, { passive: true });
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                updateParallax();
+            }, { passive: true });
+            
+            // Prevent context menu on long press (mobile)
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+            });
+        });
+        
+        // Navigation functions
+        function scrollToAnchor(position) {
+            const targetPosition = Math.max(0, position - window.innerWidth / 2);
+            
+            window.scrollTo({
+                left: targetPosition,
+                behavior: 'smooth'
+            });
+        }
+        
+        function returnToStart() {
+            if (isRedirecting) return;
+            
+            isRedirecting = true;
+            
+            const redirectMsg = document.getElementById('redirect-message');
+            redirectMsg.style.display = 'block';
+            
+            setTimeout(() => {
+                window.scrollTo({ left: 0, behavior: 'instant' });
+                
+                setTimeout(() => {
+                    redirectMsg.style.display = 'none';
+                    isRedirecting = false;
+                    scrollPosition = 0;
+                    lastScrollPosition = 0;
+                }, 500);
+            }, 200);
+        }
+        
+        // Performance monitoring (optional)
+        if (window.performance && window.performance.mark) {
+            window.performance.mark('parallax-start');
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96e23cec53acee7e',t:'MTc1NTAyNTQ2MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
